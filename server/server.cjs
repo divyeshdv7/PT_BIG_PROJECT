@@ -107,7 +107,7 @@ app.post("/api/contact", contactLimiter, async (req, res) => {
   }
 
   const { name, email, phone, subject, message } = result.data;
-
+  console.log("Contact form submission received.");
   try {
     await transporter.sendMail({
       from: `"PT BIG Project House Website" <${process.env.EMAIL_USER}>`,
@@ -134,15 +134,20 @@ ${message}
       message: "Your message has been sent successfully!",
     });
   } catch (error) {
-    console.error("Email delivery failed:", error.message);
+  console.error("Email delivery failed:", {
+    message: error.message,
+    code: error.code,
+    responseCode: error.responseCode,
+    command: error.command,
+  });
 
-    return res.status(500).json({
-      success: false,
-      message: "Unable to send your message right now. Please try again later.",
-    });
-  }
+  return res.status(500).json({
+    success: false,
+    message: "Unable to send your message right now. Please try again later.",
+  });
+}
 });
 
 app.listen(PORT, () => {
-  console.log(`Backend running at http://localhost:${PORT}`);
+  console.log(`Backend running on port ${PORT}`);
 });
