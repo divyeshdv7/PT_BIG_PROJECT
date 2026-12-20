@@ -4,11 +4,12 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
-const nodemailer = require("nodemailer");
+
 const { rateLimit } = require("express-rate-limit");
 const { z } = require("zod");
+const { Resend } = require("resend");
 
-const requiredEnv = ["EMAIL_USER", "EMAIL_APP_PASSWORD"];
+const requiredEnv = ["EMAIL_USER", "RESEND_API_KEY"];
 
 for (const key of requiredEnv) {
   if (!process.env[key]) {
@@ -76,13 +77,7 @@ const contactLimiter = rateLimit({
   },
 });
 
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_APP_PASSWORD,
-  },
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({
@@ -109,12 +104,12 @@ app.post("/api/contact", contactLimiter, async (req, res) => {
   const { name, email, phone, subject, message } = result.data;
   console.log("Contact form submission received.");
   try {
-    await transporter.sendMail({
-      from: `"PT BIG Project House Website" <${process.env.EMAIL_USER}>`,
-      to: process.env.EMAIL_USER,
-      replyTo: email,
-      subject: `Website Inquiry: ${subject}`,
-      text: `
+    const { data, error } = await resend.emails.send({
+  from: "PT BIG Project House <onboarding@resend.dev>",
+  to: [process.env.EMAIL_USER],
+  replyTo: email,
+  subject: `Website Inquiry: ${subject}`,
+  text: `
 New contact form submission
 
 Name: ${name}
@@ -124,8 +119,12 @@ Phone: ${phone || "Not provided"}
 
 Message:
 ${message}
-      `,
-    });
+  `,
+});
+
+if (error) {
+  throw new Error(error.message);
+}
 
     console.log("Contact email sent successfully.");
 
