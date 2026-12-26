@@ -11,7 +11,13 @@ export default function Footer() {
       <div className="footer-main">
         <div>
           <Link to="/" className="brand footer-brand">
-            <span className="brand-mark">BIG</span>
+
+          <img
+          src="/ptbiglogo.png"
+          alt="PT BIG Project House"
+          className="navbar-logo"
+        />
+            
             <span className="brand-name">
               <strong>PROJECT HOUSE</strong>
               <small>BUILDING POSSIBILITIES</small>

@@ -16,3 +16,6 @@ dist/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Unused Cloudflare backend starter
+cloudflare-backend/
